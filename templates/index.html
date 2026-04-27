@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ElectED</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0f1e; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+    h1 { font-size: 2.5rem; color: #f97316; margin-bottom: 6px; }
+    .subtitle { color: #888; margin-bottom: 30px; font-size: 0.95rem; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 30px; width: 100%; max-width: 780px; }
+    textarea { width: 100%; background: #0a0f1e; border: 1px solid #374151; color: #e0e0e0; border-radius: 10px; padding: 14px; font-size: 0.95rem; resize: vertical; min-height: 160px; outline: none; }
+    textarea:focus { border-color: #f97316; }
+    .modes { display: flex; gap: 12px; margin: 16px 0; }
+    .mode-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #374151; background: #0a0f1e; color: #aaa; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+    .mode-btn.active { background: #f97316; color: #fff; border-color: #f97316; }
+    .ask-btn { width: 100%; padding: 14px; background: #ea580c; color: white; border: none; border-radius: 10px; font-size: 1rem; cursor: pointer; margin-top: 4px; transition: background 0.2s; }
+    .ask-btn:hover { background: #c2410c; }
+    .ask-btn:disabled { background: #444; cursor: not-allowed; }
+    .result { margin-top: 24px; background: #0a0f1e; border: 1px solid #1f2937; border-radius: 10px; padding: 20px; white-space: pre-wrap; font-size: 0.92rem; line-height: 1.7; display: none; }
+    .loader { text-align: center; color: #f97316; margin-top: 20px; display: none; font-size: 0.95rem; }
+    .badge { display: inline-block; background: #1a1a2e; color: #f97316; border: 1px solid #f9731644; border-radius: 20px; padding: 3px 12px; font-size: 0.78rem; margin-bottom: 20px; }
+    .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .topic-chip { background: #1f2937; color: #9ca3af; border: 1px solid #374151; border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+    .topic-chip:hover { background: #f97316; color: white; border-color: #f97316; }
+  </style>
+</head>
+<body>
+  <h1>🗳️ ElectED</h1>
+  <p class="subtitle">Your AI guide to understanding Indian Elections</p>
+  <span class="badge">Powered by Gemini · Built by psTech</span>
+
+  <div class="card">
+    <textarea id="problem" placeholder="Ask anything about Indian elections, voting, EVM, voter registration, election process..."></textarea>
+
+    <div class="modes">
+      <button class="mode-btn active" onclick="setMode('explain', this)">💡 Explain</button>
+      <button class="mode-btn" onclick="setMode('steps', this)">📋 Steps</button>
+      <button class="mode-btn" onclick="setMode('faq', this)">❓ FAQ</button>
+    </div>
+
+    <button class="ask-btn" id="askBtn" onclick="askElectED()">Ask ElectED</button>
+
+    <div class="loader" id="loader">⏳ ElectED is thinking...</div>
+    <div class="result" id="result"></div>
+
+    <div class="topics">
+      <span class="topic-chip" onclick="fillTopic('How do I register as a voter in India?')">🪪 Voter Registration</span>
+      <span class="topic-chip" onclick="fillTopic('How does EVM machine work?')">🖥️ EVM Machine</span>
+      <span class="topic-chip" onclick="fillTopic('What is VVPAT?')">🧾 VVPAT</span>
+      <span class="topic-chip" onclick="fillTopic('How are votes counted in India?')">🔢 Vote Counting</span>
+      <span class="topic-chip" onclick="fillTopic('What is Model Code of Conduct?')">📜 Model Code</span>
+      <span class="topic-chip" onclick="fillTopic('Who is eligible to vote in India?')">✅ Eligibility</span>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'explain';
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function fillTopic(text) {
+      document.getElementById('problem').value = text;
+    }
+
+    async function askElectED() {
+      const problem = document.getElementById('problem').value.trim();
+      if (!problem) { alert('Please enter a question first!'); return; }
+
+      const btn = document.getElementById('askBtn');
+      const loader = document.getElementById('loader');
+      const result = document.getElementById('result');
+
+      btn.disabled = true;
+      loader.style.display = 'block';
+      result.style.display = 'none';
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ problem, mode: currentMode })
+        });
+        const data = await res.json();
+        result.textContent = data.result;
+        result.style.display = 'block';
+      } catch (e) {
+        result.textContent = 'Error: Could not reach ElectED. Try again.';
+        result.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        loader.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
